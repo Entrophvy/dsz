@@ -149,6 +149,12 @@ pub fn pick_target(
     None
 }
 
+/// The newest game, when it is the one that closed. Another program
+/// closing under it (a launcher that started it) changes nothing.
+fn closed_top<'a>(before: Option<&'a str>, still: &[String]) -> Option<&'a str> {
+    before.filter(|exe| !still.iter().any(|e| e.eq_ignore_ascii_case(exe)))
+}
+
 /// The profile last picked by hand for the game replaces its rule's or the
 /// DualSense profile. Swapped in before the switch, so a launch goes
 /// straight to the pick instead of through the rule's profile first.
@@ -314,7 +320,21 @@ pub fn run(engine: Arc<Engine>) {
                 || ds_games.iter().any(|(n, _)| n.eq_ignore_ascii_case(exe))
                 || plain_games.iter().any(|n| n.eq_ignore_ascii_case(exe))
         };
+        let top_before = stack.last().cloned();
         stack.retain(|exe| live(exe));
+        // A mod that went down with its game can't take its lights and
+        // triggers back, and they would cover the next game's.
+        if let Some(exe) = closed_top(top_before.as_deref(), &stack) {
+            for d in engine.device_list() {
+                let mut o = d.overrides.lock();
+                if o.any() {
+                    *o = Default::default();
+                    drop(o);
+                    log::info!("{exe} closed: cleared what its mod had set");
+                    d.kick();
+                }
+            }
+        }
         for exe in running
             .iter()
             .map(|g| g.exe.trim().to_string())
@@ -430,6 +450,17 @@ pub fn run(engine: Arc<Engine>) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn mod_overrides_go_with_the_newest_game_only() {
+        let s = |v: &[&str]| v.iter().map(|e| e.to_string()).collect::<Vec<_>>();
+        assert_eq!(closed_top(Some("RDR2.exe"), &s(&[])), Some("RDR2.exe"));
+        // Back to a game that was already running: still cleared.
+        assert_eq!(closed_top(Some("RDR2.exe"), &s(&["witcher3.exe"])), Some("RDR2.exe"));
+        // The launcher closed, the game runs on.
+        assert_eq!(closed_top(Some("witcher3.exe"), &s(&["Witcher3.exe"])), None);
+        assert_eq!(closed_top(None, &s(&[])), None);
+    }
 
     #[test]
     fn likely_games_are_store_installs() {
