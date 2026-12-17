@@ -462,10 +462,12 @@ impl Composer {
             .map(|b| ds_proto::trigger::scale_effect(b, vo.right_game_trigger_strength));
         out.left_trigger = overrides
             .left_trigger
+            .map(|b| ds_proto::trigger::scale_effect(b, t.mod_strength))
             .or(gl)
             .unwrap_or_else(|| own(&t.left, t.left_needs_r2, self.r2_held));
         out.right_trigger = overrides
             .right_trigger
+            .map(|b| ds_proto::trigger::scale_effect(b, t.mod_strength))
             .or(gr)
             .unwrap_or_else(|| own(&t.right, t.right_needs_l2, self.l2_held));
         if let Some((l2, r2, until)) = feedback.trigger_preview {
@@ -891,6 +893,37 @@ mod tests {
         p.triggers.left = shoot.clone();
         let o = Composer::new().compose(&p, &InputState::default(), &none, &crate::device::Feedback::default(), &toggles, false, 0.0, now);
         assert_eq!(o.left_trigger, shoot.encode());
+    }
+
+    #[test]
+    fn mod_trigger_strength_scales_only_the_mod_effects() {
+        let toggles = crate::device::Toggles::default();
+        let now = Instant::now();
+        let fb = crate::device::Feedback::default();
+        let shoot = ds_proto::TriggerEffect::Weapon { start: 2, end: 6, strength: 8 };
+        let modded = crate::device::Overrides {
+            left_trigger: Some(shoot.encode()),
+            right_trigger: Some(shoot.encode()),
+            ..Default::default()
+        };
+        let mut p = Profile::default();
+        // At 100 % (the default) the mod's bytes go out as sent, and the
+        // profile saves as before.
+        let o = Composer::new().compose(&p, &InputState::default(), &modded, &fb, &toggles, false, 0.0, now);
+        assert_eq!((o.left_trigger, o.right_trigger), (shoot.encode(), shoot.encode()));
+        assert!(!serde_json::to_string(&p).unwrap().contains("mod_strength"));
+        p.triggers.mod_strength = 50;
+        let o = Composer::new().compose(&p, &InputState::default(), &modded, &fb, &toggles, false, 0.0, now);
+        let half = ds_proto::TriggerEffect::Weapon { start: 2, end: 6, strength: 4 }.encode();
+        assert_eq!((o.left_trigger, o.right_trigger), (half, half));
+        // The profile's own effect stays as it is.
+        p.triggers.left = shoot.clone();
+        let none = crate::device::Overrides::default();
+        let o = Composer::new().compose(&p, &InputState::default(), &none, &fb, &toggles, false, 0.0, now);
+        assert_eq!(o.left_trigger, shoot.encode());
+        p.triggers.mod_strength = 0;
+        let o = Composer::new().compose(&p, &InputState::default(), &modded, &fb, &toggles, false, 0.0, now);
+        assert_eq!(o.right_trigger, ds_proto::trigger::OFF);
     }
 
     #[test]

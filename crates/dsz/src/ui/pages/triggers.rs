@@ -556,6 +556,17 @@ impl App {
                 p.triggers.left = e;
             }
         }
+        ui.add_space(10.0);
+        card(ui, crate::i18n::tr("Game mods"), "", |ui| {
+            slider_row(
+                ui,
+                crate::i18n::tr("Mod effect strength"),
+                crate::i18n::tr("For game mods that set the triggers themselves, such as DSX mods. 100 % plays them as the mod sends them, 0 % turns them off."),
+                &mut p.triggers.mod_strength,
+                0..=100,
+                "%",
+            );
+        });
     }
 }
 

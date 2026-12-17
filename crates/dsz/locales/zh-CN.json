@@ -848,5 +848,8 @@
   "show for": "显示时长",
   "Not over games in exclusive fullscreen; borderless and windowed work": "无法显示在独占全屏的游戏上；无边框和窗口模式可用",
   "To show it with a button, map one to Show battery overlay on the Button mapping page, and pick its corner and time there.": "要用按键显示它，请在“按键映射”页面将一个按键映射为“显示电池浮窗”，并在那里选择角落和显示时长。",
-  "Show for": "显示时长"
+  "Show for": "显示时长",
+  "Game mods": "Game mods",
+  "Mod effect strength": "Mod effect strength",
+  "For game mods that set the triggers themselves, such as DSX mods. 100 % plays them as the mod sends them, 0 % turns them off.": "For game mods that set the triggers themselves, such as DSX mods. 100 % plays them as the mod sends them, 0 % turns them off."
 }

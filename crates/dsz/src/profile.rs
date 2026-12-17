@@ -159,6 +159,11 @@ pub struct Triggers {
     /// percent of its travel.
     #[serde(skip_serializing_if = "is_default_hold_at")]
     pub hold_at: u8,
+    /// Strength of the effects a game mod sends (DSX-style UDP), in
+    /// percent, for mods with no strength setting of their own. 100 sends
+    /// them as the mod set them.
+    #[serde(skip_serializing_if = "is_full_strength")]
+    pub mod_strength: u8,
 }
 
 pub const DEFAULT_HOLD_AT: u8 = 10;
@@ -175,6 +180,7 @@ impl Default for Triggers {
             left_needs_r2: false,
             right_needs_l2: false,
             hold_at: DEFAULT_HOLD_AT,
+            mod_strength: 100,
         }
     }
 }

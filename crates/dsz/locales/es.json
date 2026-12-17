@@ -848,5 +848,8 @@
   "show for": "mostrar durante",
   "Not over games in exclusive fullscreen; borderless and windowed work": "No aparece sobre juegos en pantalla completa exclusiva; sin bordes y en ventana funcionan",
   "To show it with a button, map one to Show battery overlay on the Button mapping page, and pick its corner and time there.": "Para mostrarla con un botón, asigna uno a Mostrar superposición de batería en la página Asignación de botones y elige allí la esquina y el tiempo.",
-  "Show for": "Mostrar durante"
+  "Show for": "Mostrar durante",
+  "Game mods": "Mods de juegos",
+  "Mod effect strength": "Fuerza de los efectos de mods",
+  "For game mods that set the triggers themselves, such as DSX mods. 100 % plays them as the mod sends them, 0 % turns them off.": "Para mods de juegos que ajustan los gatillos por su cuenta, como los mods de DSX. 100 % los reproduce como los envía el mod, 0 % los desactiva."
 }
