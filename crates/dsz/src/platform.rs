@@ -408,6 +408,25 @@ fn process_elevated(process: HANDLE) -> Option<bool> {
 }
 
 /// DSZ runs as administrator.
+/// Apply one of the Win+P modes, as Windows' own DisplaySwitch does, using
+/// the layout Windows saved for it. Returns false when Windows refuses, for
+/// example "Second screen only" with no second screen.
+pub fn set_display_mode(mode: crate::profile::DisplayMode) -> bool {
+    use crate::profile::DisplayMode;
+    use windows_sys::Win32::Devices::Display::*;
+    let topology = match mode {
+        DisplayMode::PcScreenOnly => SDC_TOPOLOGY_INTERNAL,
+        DisplayMode::Duplicate => SDC_TOPOLOGY_CLONE,
+        DisplayMode::Extend => SDC_TOPOLOGY_EXTEND,
+        DisplayMode::SecondScreenOnly => SDC_TOPOLOGY_EXTERNAL,
+    };
+    let r = unsafe { SetDisplayConfig(0, null(), 0, null(), SDC_APPLY | topology) };
+    if r != 0 {
+        log::warn!("display mode {mode:?}: SetDisplayConfig failed ({r})");
+    }
+    r == 0
+}
+
 pub fn is_elevated() -> bool {
     static E: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *E.get_or_init(|| process_elevated(unsafe { GetCurrentProcess() }).unwrap_or(false))

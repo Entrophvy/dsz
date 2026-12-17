@@ -848,5 +848,11 @@
   "show for": "显示时长",
   "Not over games in exclusive fullscreen; borderless and windowed work": "无法显示在独占全屏的游戏上；无边框和窗口模式可用",
   "To show it with a button, map one to Show battery overlay on the Button mapping page, and pick its corner and time there.": "要用按键显示它，请在“按键映射”页面将一个按键映射为“显示电池浮窗”，并在那里选择角落和显示时长。",
-  "Show for": "显示时长"
+  "Show for": "显示时长",
+  "Switch display": "Switch display",
+  "PC screen only": "PC screen only",
+  "Extend": "Extend",
+  "Second screen only": "Second screen only",
+  "Like the Win+P menu. PC screen only also helps when a TV that's turned off still counts as a screen.": "Like the Win+P menu. PC screen only also helps when a TV that's turned off still counts as a screen.",
+  "Windows couldn't switch to that display mode": "Windows couldn't switch to that display mode"
 }

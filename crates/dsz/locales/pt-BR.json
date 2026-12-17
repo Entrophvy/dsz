@@ -848,5 +848,11 @@
   "show for": "mostrar por",
   "Not over games in exclusive fullscreen; borderless and windowed work": "Não aparece sobre jogos em tela cheia exclusiva; sem bordas e em janela funcionam",
   "To show it with a button, map one to Show battery overlay on the Button mapping page, and pick its corner and time there.": "Para mostrá-la com um botão, mapeie um para Mostrar sobreposição de bateria na página Mapeamento de botões e escolha ali o canto e o tempo.",
-  "Show for": "Mostrar por"
+  "Show for": "Mostrar por",
+  "Switch display": "Mudar tela",
+  "PC screen only": "Somente tela do PC",
+  "Extend": "Estender",
+  "Second screen only": "Somente segunda tela",
+  "Like the Win+P menu. PC screen only also helps when a TV that's turned off still counts as a screen.": "Como o menu Win+P. Somente tela do PC também ajuda quando uma TV desligada ainda conta como tela.",
+  "Windows couldn't switch to that display mode": "O Windows não conseguiu mudar para esse modo de tela"
 }

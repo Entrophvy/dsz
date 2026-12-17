@@ -731,6 +731,13 @@ pub enum Action {
     /// Drop the Bluetooth link, which powers the controller off. A controller
     /// plugged in over USB stays on.
     TurnOffController,
+    /// Switch the Windows display mode, like the Win+P menu: for example
+    /// back to the PC screen when a TV on HDMI is turned off but Windows
+    /// still counts it as connected.
+    SwitchDisplay {
+        #[serde(default)]
+        mode: DisplayMode,
+    },
     /// Show the battery overlay (see `battery_overlay`) in a screen corner
     /// for a few seconds.
     ShowBatteryOverlay {
@@ -739,6 +746,35 @@ pub enum Action {
         #[serde(default = "overlay_ms")]
         ms: u32,
     },
+}
+
+/// The four modes of the Win+P menu.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum DisplayMode {
+    #[default]
+    PcScreenOnly,
+    Duplicate,
+    Extend,
+    SecondScreenOnly,
+}
+
+impl DisplayMode {
+    pub const ALL: [DisplayMode; 4] = [
+        DisplayMode::PcScreenOnly,
+        DisplayMode::Duplicate,
+        DisplayMode::Extend,
+        DisplayMode::SecondScreenOnly,
+    ];
+    /// The names Windows gives them in Win+P.
+    pub fn label(self) -> &'static str {
+        match self {
+            DisplayMode::PcScreenOnly => "PC screen only",
+            DisplayMode::Duplicate => "Duplicate",
+            DisplayMode::Extend => "Extend",
+            DisplayMode::SecondScreenOnly => "Second screen only",
+        }
+    }
 }
 
 fn overlay_ms() -> u32 {
@@ -1726,6 +1762,19 @@ mod tests {
         assert_eq!(serde_json::from_str::<Profile>(&saved).unwrap(), p);
         let d = serde_json::to_string(&Profile::default()).unwrap();
         assert!(!d.contains("toggle_gyro_enabled"));
+    }
+
+    #[test]
+    fn switch_display_action_round_trips() {
+        for mode in DisplayMode::ALL {
+            let a = Action::SwitchDisplay { mode };
+            let j = serde_json::to_string(&a).unwrap();
+            assert_eq!(serde_json::from_str::<Action>(&j).unwrap(), a);
+        }
+        let a = Action::SwitchDisplay { mode: DisplayMode::SecondScreenOnly };
+        assert_eq!(serde_json::to_string(&a).unwrap(), r#"{"kind":"switch_display","mode":"second_screen_only"}"#);
+        let bare: Action = serde_json::from_str(r#"{"kind":"switch_display"}"#).unwrap();
+        assert_eq!(bare, Action::SwitchDisplay { mode: DisplayMode::PcScreenOnly });
     }
 
     #[test]

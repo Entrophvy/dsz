@@ -30,6 +30,7 @@ enum AKind {
     Xbox,
     TurnOff,
     Battery,
+    Display,
 }
 
 fn akind(a: &Action) -> AKind {
@@ -53,10 +54,11 @@ fn akind(a: &Action) -> AKind {
         Action::Xbox { .. } => AKind::Xbox,
         Action::TurnOffController => AKind::TurnOff,
         Action::ShowBatteryOverlay { .. } => AKind::Battery,
+        Action::SwitchDisplay { .. } => AKind::Display,
     }
 }
 
-const KINDS: [(AKind, &str); 19] = [
+const KINDS: [(AKind, &str); 20] = [
     (AKind::None, "Nothing"),
     (AKind::Gamepad, "PlayStation button"),
     (AKind::Xbox, "Xbox button"),
@@ -72,6 +74,7 @@ const KINDS: [(AKind, &str); 19] = [
     (AKind::GyroEnabled, "Enable / disable gyro"),
     (AKind::Touch, "Toggle touchpad mouse"),
     (AKind::Battery, "Show battery overlay"),
+    (AKind::Display, "Switch display"),
     (AKind::Run, "Open a program / file"),
     (AKind::Profile, "Switch to profile"),
     (AKind::HoldProfile, "Use profile while held"),
@@ -241,6 +244,7 @@ impl App {
                                 AKind::Run => Action::Run { path: String::new() },
                                 AKind::Text => Action::Text { text: String::new() },
                                 AKind::TurnOff => Action::TurnOffController,
+                                AKind::Display => Action::SwitchDisplay { mode: DisplayMode::PcScreenOnly },
                                 AKind::Battery => Action::ShowBatteryOverlay {
                                     corner: Default::default(),
                                     ms: crate::battery_overlay::DEFAULT_MS,
@@ -406,6 +410,19 @@ impl App {
                             Action::TurnOffController => {
                                 ui.label(RichText::new(crate::i18n::tr("powers off over Bluetooth")).size(12.0).color(MUTED))
                                     .on_hover_text(crate::i18n::tr("Drops the Bluetooth link, which turns the controller off. Plugged in over USB, it stays on."));
+                            }
+                            Action::SwitchDisplay { mode } => {
+                                fit(ui, 170.0);
+                                egui::ComboBox::from_id_salt(("map-display", i))
+                                    .width(170.0)
+                                    .selected_text(crate::i18n::tr(mode.label()))
+                                    .show_ui(ui, |ui| {
+                                        for d in DisplayMode::ALL {
+                                            ui.selectable_value(mode, d, crate::i18n::tr(d.label()));
+                                        }
+                                    })
+                                    .response
+                                    .on_hover_text(crate::i18n::tr("Like the Win+P menu. PC screen only also helps when a TV that's turned off still counts as a screen."));
                             }
                             Action::ShowBatteryOverlay { corner, ms } => {
                                 fit(ui, 130.0);

@@ -892,6 +892,16 @@ fn action_down(engine: &Arc<Engine>, device: &Device, a: &Action) {
         Action::HoldProfile { .. } => {}
         Action::TurnOffController => turn_off_controller(engine, device),
         Action::ShowBatteryOverlay { corner, ms } => crate::battery_overlay::show(engine, *corner, *ms),
+        Action::SwitchDisplay { mode } => {
+            let mode = *mode;
+            let engine = engine.clone();
+            // Windows can take a second or two to re-light the screens.
+            std::thread::spawn(move || {
+                if !crate::platform::set_display_mode(mode) {
+                    engine.warn_toast(crate::i18n::tr("Windows couldn't switch to that display mode"));
+                }
+            });
+        }
         Action::Text { text } => sim::type_text(text),
         Action::Run { path } => {
             if !path.trim().is_empty() {
