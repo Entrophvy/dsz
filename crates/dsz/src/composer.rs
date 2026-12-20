@@ -169,7 +169,22 @@ pub fn profile_player_leds(l: &crate::profile::Lighting, input: &InputState) -> 
             let n = ((input.battery_percent.min(100) as u32 + 10) / 20).clamp(1, 5);
             (1u8 << n) - 1
         }
+        PlayerLeds::LowBattery => low_battery_light(input),
     }
+}
+
+/// Below this percent [`PlayerLeds::LowBattery`] lights its LED.
+const LOW_BATTERY_LIGHT_BELOW: u8 = 20;
+
+/// The middle LED alone while the battery is below
+/// [`LOW_BATTERY_LIGHT_BELOW`] and draining. The short Bluetooth report
+/// carries no battery, so only the full one counts, as for the lightbar
+/// warning.
+fn low_battery_light(input: &InputState) -> u8 {
+    let low = input.full
+        && input.battery_percent < LOW_BATTERY_LIGHT_BELOW
+        && input.battery_status == BatteryStatus::Discharging;
+    if low { player_pattern(1) } else { 0 }
 }
 
 /// With no virtual controller in front of it, games (and Steam) talk to
@@ -552,6 +567,27 @@ mod tests {
         assert_eq!(leds(89), 0x0F);
         assert_eq!(leds(90), 0x1F);
         assert_eq!(leds(100), 0x1F);
+    }
+
+    #[test]
+    fn low_battery_light_shows_only_below_20_percent_on_battery() {
+        let leds = |pct: u8, status: BatteryStatus, full: bool| {
+            let mut l = crate::profile::Lighting::default();
+            l.player_leds = PlayerLeds::LowBattery;
+            let input = InputState {
+                battery_percent: pct,
+                battery_status: status,
+                full,
+                ..Default::default()
+            };
+            profile_player_leds(&l, &input)
+        };
+        assert_eq!(leds(100, BatteryStatus::Discharging, true), 0);
+        assert_eq!(leds(20, BatteryStatus::Discharging, true), 0);
+        assert_eq!(leds(10, BatteryStatus::Discharging, true), 0x04);
+        assert_eq!(leds(0, BatteryStatus::Discharging, true), 0x04);
+        assert_eq!(leds(10, BatteryStatus::Charging, true), 0);
+        assert_eq!(leds(0, BatteryStatus::Discharging, false), 0);
     }
 
     #[test]

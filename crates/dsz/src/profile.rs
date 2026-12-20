@@ -50,6 +50,8 @@ pub enum PlayerLeds {
     Player(u8),
     Custom(u8),
     Battery,
+    /// Dark, with one light while the battery is low.
+    LowBattery,
     Off,
 }
 
