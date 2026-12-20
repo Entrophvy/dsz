@@ -58,9 +58,12 @@ const HELPERS: &[&str] = &["pspcsdkui.exe", "pspcsdkappmgr.exe"];
 
 /// Parts of crash reporter names: Crashpad (`crashpad_handler.exe`), Unity
 /// (`UnityCrashHandler64.exe`), Unreal (`CrashReportClient.exe`), CrashRpt
-/// (`CrashSender1403.exe`), BugSplat (`BsSndRpt64.exe`). Lowercase.
+/// (`CrashSender1403.exe`), BugSplat (`BsSndRpt64.exe`), Breakpad
+/// (`breakpad_server.exe`, beside Detroit: Become Human, whose folder ships
+/// libScePad, so it switched pads while the game started). Lowercase.
 const CRASH_REPORTERS: &[&str] = &[
     "crashpad",
+    "breakpad",
     "crashhandler",
     "crash_handler",
     "crashreport",
@@ -489,6 +492,7 @@ mod tests {
             "CrashReportClient.exe",
             "CrashSender1403.exe",
             "BsSndRpt64.exe",
+            "breakpad_server.exe",
         ] {
             assert!(is_helper(n, None), "{n}");
         }
