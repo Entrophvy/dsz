@@ -248,6 +248,9 @@ impl App {
                                 let n = (input.battery_percent / 20).min(4) as usize;
                                 [0x01, 0x03, 0x07, 0x0F, 0x1F][n]
                             }
+                            PlayerLeds::LowBattery => {
+                                crate::composer::profile_player_leds(l, &input)
+                            }
                         };
                         ui.horizontal(|ui| {
                             ui.add_space((ui.available_width() - 5.0 * 34.0) / 2.0);
@@ -282,6 +285,7 @@ impl App {
                             PlayerLeds::Player(n) => n as i32,
                             PlayerLeds::Custom(_) => 10,
                             PlayerLeds::Battery => 11,
+                            PlayerLeds::LowBattery => 12,
                             PlayerLeds::Off => 0,
                         };
                         if segmented(
@@ -295,6 +299,7 @@ impl App {
                                 (5, "P5"),
                                 (10, crate::i18n::tr("Custom")),
                                 (11, crate::i18n::tr("Battery")),
+                                (12, crate::i18n::tr("Low battery")),
                                 (0, crate::i18n::tr("Off")),
                             ],
                         ) {
@@ -302,6 +307,7 @@ impl App {
                                 1..=5 => PlayerLeds::Player(kind as u8),
                                 10 => PlayerLeds::Custom(mask),
                                 11 => PlayerLeds::Battery,
+                                12 => PlayerLeds::LowBattery,
                                 _ => PlayerLeds::Off,
                             };
                         }
